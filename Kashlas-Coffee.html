@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Shop POS</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #6F4E37;
+        }
+        .menu-category {
+            margin-bottom: 20px;
+        }
+        .category-title {
+            background-color: #6F4E37;
+            color: white;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .item-button {
+            padding: 10px;
+            background-color: #D2B48C;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .item-button:hover {
+            background-color: #C19A6B;
+        }
+        .order-display {
+            margin-top: 30px;
+            border-top: 2px solid #6F4E37;
+            padding-top: 20px;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .total {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-top: 10px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+        .vat {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .action-button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #print-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        #clear-btn {
+            background-color: #f44336;
+            color: rgba(255, 255, 255, 0.88);
+        }
+        #complete-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+        .sales-report {
+            margin-top: 40px;
+            border-top: 2px solid #6F4E37;
+            padding-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #6F4E37;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .hidden {
+            display: none;
+        }
+        .report-controls {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .report-type {
+            margin-bottom: 15px;
+        }
+        .report-type button {
+            padding: 8px 15px;
+            margin-right: 5px;
+            background-color: #D2B48C;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .report-type button.active {
+            background-color: #6F4E37;
+            color: white;
+        }
+        .date-range-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kashlas Coffee POS System</h1>
+        
+        <div class="menu-category">
+            <div class="category-title">Coffee</div>
+            <div class="menu-items">
+                <button class="item-button" data-name="White coffee double" data-price="200">White coffee double - 200/-</button>
+                <button class="item-button" data-name="White coffee single" data-price="150">White coffee single - 150/-</button>
+                <button class="item-button" data-name="Black coffee" data-price="200">Black coffee - 200/-</button>
+                <button class="item-button" data-name="Cappuccino" data-price="200">Cappuccino - 200/-</button>
+                <button class="item-button" data-name="Iced coffee" data-price="150">Iced coffee - 150/-</button>
+                <button class="item-button" data-name="Coffee latte" data-price="150">Coffee latte - 150/-</button>
+            </div>
+        </div>
+        
+        <div class="menu-category">
+            <div class="category-title">Cakes</div>
+            <div class="menu-items">
+                <button class="item-button" data-name="Queen cakes" data-price="50">Queen cakes - 50/-</button>
+                <button class="item-button" data-name="Half strawberry cake" data-price="450">Half strawberry cake - 450/-</button>
+                <button class="item-button" data-name="Full strawberry cake" data-price="800">Full strawberry cake - 800/-</button>
+                <button class="item-button" data-name="Vanilla Cake half" data-price="450">Vanilla Cake half - 450/-</button>
+                <button class="item-button" data-name="Full vanilla cake" data-price="800">Full vanilla cake - 800/-</button>
+            </div>
+        </div>
+        
+        <div class="menu-category">
+            <div class="category-title">Drinks</div>
+            <div class="menu-items">
+                <button class="item-button" data-name="Soda 500ML" data-price="90">Soda  500ML - 90/-</button>
+                <button class="item-button" data-name="Soda 300ML" data-price="50">Soda 300ML - 50/-</button>
+                <button class="item-button" data-name="Water 500ML" data-price="40">Water 500ML - 40/-</button>
+                <button class="item-button" data-name="Water 1L" data-price="60">Water 1L - 60/-</button>
+                <button class="item-button" data-name="Sparkling water" data-price="80">Sparkling water - 80/-</button>
+                <button class="item-button" data-name="Black ginger tea" data-price="100">Black ginger tea - 100/-</button>
+                <button class="item-button" data-name="Mint tea" data-price="170">Mint tea - 170/-</button>
+                <button class="item-button" data-name="Masala tea" data-price="170">Masala tea - 170/-</button>
+            </div>
+        </div>
+        
+        <div class="order-display">
+            <h2>Current Order</h2>
+            <div id="order-items"></div>
+            <div class="vat">VAT (16%): <span id="vat-amount">0</span>/-</div>
+            <div class="total">Total: <span id="order-total">0</span>/-</div>
+            
+            <div class="action-buttons">
+                <button id="print-btn" class="action-button">Print Receipt</button>
+                <button id="clear-btn" class="action-button">Clear Order</button>
+                <button id="complete-btn" class="action-button">Complete Order</button>
+            </div>
+        </div>
+        
+        <div class="sales-report">
+            <h2>Sales Reports</h2>
+            <div class="report-controls">
+                <button id="show-report-btn">Show Reports</button>
+                <button id="clear-reports-btn">Clear All Reports</button>
+            </div>
+            <div id="report-section" class="hidden">
+                <div class="report-type">
+                    <button id="daily-report-btn" class="active">Daily Report</button>
+                    <button id="monthly-report-btn">Monthly Report</button>
+                    <button id="custom-report-btn">Custom Date Range</button>
+                </div>
+                
+                <div id="date-range-selector" class="date-range-selector hidden">
+                    <label for="start-date">From:</label>
+                    <input type="date" id="start-date">
+                    <label for="end-date">To:</label>
+                    <input type="date" id="end-date">
+                    <button id="apply-date-range">Apply</button>
+                </div>
+                
+                <div id="report-date-info"></div>
+                
+                <table id="sales-table">
+                    <thead>
+                        <tr>Mh>Item</th>
+                            <th>Quantity</th>
+                            <th>Total Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-data">
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th>Total</th>
+                            <th id="total-quantity">0</th>
+                            <th id="grand-total">0/-</th>
+                        </tr>
+                    </tfoot>
+                </table>
+                <button id="print-report-btn" style="margin-top: 10px;">Print Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Current order data
+        let currentOrder = {};
+        let dailySales = {};
+        let reportType = 'daily'; // 'daily', 'monthly', or 'custom'
+        
+        // DOM elements
+        const orderItemsEl = document.getElementById('order-items');
+        const orderTotalEl = document.getElementById('order-total');
+        const vatAmountEl = document.getElementById('vat-amount');
+        const printBtn = document.getElementById('print-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const completeBtn = document.getElementById('complete-btn');
+        const itemButtons = document.querySelectorAll('.item-button');
+        const showReportBtn = document.getElementById('show-report-btn');
+        const clearReportsBtn = document.getElementById('clear-reports-btn');
+        const reportSection = document.getElementById('report-section');
+        const salesDataEl = document.getElementById('sales-data');
+        const totalQuantityEl = document.getElementById('total-quantity');
+        const grandTotalEl = document.getElementById('grand-total');
+        const printReportBtn = document.getElementById('print-report-btn');
+        const dailyReportBtn = document.getElementById('daily-report-btn');
+        const monthlyReportBtn = document.getElementById('monthly-report-btn');
+        const customReportBtn = document.getElementById('custom-report-btn');
+        const dateRangeSelector = document.getElementById('date-range-selector');
+        const startDateInput = document.getElementById('start-date');
+        const endDateInput = document.getElementById('end-date');
+        const applyDateRangeBtn = document.getElementById('apply-date-range');
+        const reportDateInfo = document.getElementById('report-date-info');
+        
+        // Initialize localStorage if empty
+        if (!localStorage.getItem('monthlySales')) {
+            localStorage.setItem('monthlySales', JSON.stringify({}));
+        }
+        
+        // Load daily sales from localStorage if available
+        const today = new Date().toISOString().split('T')[0];
+        if (localStorage.getItem('dailySales')) {
+            const savedDailySales = JSON.parse(localStorage.getItem('dailySales'));
+            if (savedDailySales.date === today) {
+                dailySales = savedDailySales.sales;
+            }
+        }
+        
+        // Add item to order
+        itemButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const itemName = button.dataset.name;
+                const itemPrice = parseInt(button.dataset.price);
+                
+                if (currentOrder[itemName]) {
+                    currentOrder[itemName].quantity++;
+                    currentOrder[itemName].total += itemPrice;
+                } else {
+                    currentOrder[itemName] = {
+                        price: itemPrice,
+                        quantity: 1,
+                        total: itemPrice
+                    };
+                }
+                
+                updateOrderDisplay();
+            });
+        });
+        
+        // Update order display
+        function updateOrderDisplay() {
+            orderItemsEl.innerHTML = '';
+            let subtotal = 0;
+            
+            for (const [itemName, itemData] of Object.entries(currentOrder)) {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'order-item';
+                itemEl.innerHTML = `
+                    <span>${itemName} x${itemData.quantity}</span>
+                    <span>${itemData.total}/-</span>
+                `;
+                orderItemsEl.appendChild(itemEl);
+                subtotal += itemData.total;
+            }
+            
+            // Calculate VAT (16%)
+            const vat = subtotal * 0.16;
+            const total = subtotal + vat;
+            
+            vatAmountEl.textContent = vat.toFixed(2);
+            orderTotalEl.textContent = total.toFixed(2);
+        }
+        
+        // Clear order
+        clearBtn.addEventListener('click', () => {
+            currentOrder = {};
+            updateOrderDisplay();
+        });
+        
+        // Complete order (add to daily sales)
+        completeBtn.addEventListener('click', () => {
+            if (Object.keys(currentOrder).length === 0) {
+                alert('No items in the order!');
+                return;
+            }
+            
+            // Add to daily sales
+            for (const [itemName, itemData] of Object.entries(currentOrder)) {
+                if (dailySales[itemName]) {
+                    dailySales[itemName].quantity += itemData.quantity;
+                    dailySales[itemName].total += itemData.total;
+                } else {
+                    dailySales[itemName] = {
+                        quantity: itemData.quantity,
+                        total: itemData.total
+                    };
+                }
+            }
+            
+            // Save daily sales to localStorage with today's date
+            localStorage.setItem('dailySales', JSON.stringify({
+                date: today,
+                sales: dailySales
+            }));
+            
+            // Add to monthly sales
+            const monthlySales = JSON.parse(localStorage.getItem('monthlySales'));
+            const todayKey = today;
+            
+            if (!monthlySales[todayKey]) {
+                monthlySales[todayKey] = {};
+            }
+            
+            for (const [itemName, itemData] of Object.entries(currentOrder)) {
+                if (monthlySales[todayKey][itemName]) {
+                    monthlySales[todayKey][itemName].quantity += itemData.quantity;
+                    monthlySales[todayKey][itemName].total += itemData.total;
+                } else {
+                    monthlySales[todayKey][itemName] = {
+                        quantity: itemData.quantity,
+                        total: itemData.total
+                    };
+                }
+            }
+            
+            localStorage.setItem('monthlySales', JSON.stringify(monthlySales));
+            
+            // Clear current order
+            currentOrder = {};
+            updateOrderDisplay();
+            
+            alert('Order completed and added to sales reports!');
+        });
+        
+        // Print receipt
+        printBtn.addEventListener('click', () => {
+            if (Object.keys(currentOrder).length === 0) {
+                alert('No items in the order to print!');
+                return;
+            }
+            
+            const printWindow = window.open('', '', 'width=600,height=600');
+            let subtotal = 0;
+            
+            // Calculate subtotal
+            for (const itemData of Object.values(currentOrder)) {
+                subtotal += itemData.total;
+            }
+            
+            // Calculate VAT and total
+            const vat = subtotal * 0.16;
+            const total = subtotal + vat;
+            
+            let receiptContent = `
+                <html>
+                    <head>
+                        <title>Coffee Shop Receipt</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            .shop-name { text-align: center; font-size: 24px; font-weight: bold; color: #6F4E37; margin-bottom: 5px; }
+                            .shop-slogan { text-align: center; font-style: italic; margin-bottom: 15px; }
+                            .receipt-item { display: flex; justify-content: space-between; margin-bottom: 5px; }
+                            .subtotal, .vat, .total { display: flex; justify-content: space-between; }
+                            .subtotal { margin-top: 10px; }
+                            .vat { color: #666; font-size: 0.9em; margin: 5px 0; }
+                            .total { font-weight: bold; margin-top: 5px; border-top: 1px solid #000; padding-top: 10px; }
+                            .thank-you { text-align: center; margin-top: 20px; font-weight: bold; }
+                            .date { text-align: center; margin-bottom: 15px; font-size: 0.9em; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="shop-name">Kashlas Coffee</div>
+                        <div class="shop-slogan">The Taste You'll Remember</div>
+                        <div class="date">${new Date().toLocaleString()}</div>
+                        <hr>
+                        <h3>Order Items:</h3>
+            `;
+            
+            for (const [itemName, itemData] of Object.entries(currentOrder)) {
+                receiptContent += `
+                    <div class="receipt-item">
+                        <span>${itemName} x${itemData.quantity}</span>
+                        <span>${itemData.total}/-</span>
+                    </div>
+                `;
+            }
+            
+            receiptContent += `
+                    <div class="subtotal">
+                        <span>Subtotal:</span>
+                        <span>${subtotal.toFixed(2)}/-</span>
+                    </div>
+                    <div class="vat">
+                        <span>VAT (16%):</span>
+                        <span>${vat.toFixed(2)}/-</span>
+                    </div>
+                    <div class="total">
+                        <span>Total:</span>
+                        <span>${total.toFixed(2)}/-</span>
+                    </div>
+                    <hr>
+                    <div class="thank-you">THANKS FOR YOUR VISIT</div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(receiptContent);
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        });
+        
+        // Show report section
+        showReportBtn.addEventListener('click', () => {
+            reportSection.classList.toggle('hidden');
+            
+            if (!reportSection.classList.contains('hidden')) {
+                updateSalesReport();
+            }
+        });
+        
+        // Clear all reports
+        clearReportsBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear ALL sales reports? This cannot be undone.')) {
+                dailySales = {};
+                localStorage.setItem('dailySales', JSON.stringify({
+                    date: today,
+                    sales: {}
+                }));
+                localStorage.setItem('monthlySales', JSON.stringify({}));
+                updateSalesReport();
+                alert('All sales reports have been cleared.');
+            }
+        });
+        
+        // Report type buttons
+        dailyReportBtn.addEventListener('click', () => {
+            reportType = 'daily';
+            dailyReportBtn.classList.add('active');
+            monthlyReportBtn.classList.remove('active');
+            customReportBtn.classList.remove('active');
+            dateRangeSelector.classList.add('hidden');
+            updateSalesReport();
+        });
+        
+        monthlyReportBtn.addEventListener('click', () => {
+            reportType = 'monthly';
+            monthlyReportBtn.classList.add('active');
+            dailyReportBtn.classList.remove('active');
+            customReportBtn.classList.remove('active');
+            dateRangeSelector.classList.add('hidden');
+            updateSalesReport();
+        });
+        
+        customReportBtn.addEventListener('click', () => {
+            reportType = 'custom';
+            customReportBtn.classList.add('active');
+            dailyReportBtn.classList.remove('active');
+            monthlyReportBtn.classList.remove('active');
+            dateRangeSelector.classList.remove('hidden');
+            
+            // Set default date range (last 7 days)
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(endDate.getDate() - 7);
+            
+            startDateInput.valueAsDate = startDate;
+            endDateInput.valueAsDate = endDate;
+        });
+        
+        // Apply custom date range
+        applyDateRangeBtn.addEventListener('click', () => {
+            if (!startDateInput.value || !endDateInput.value) {
+                alert('Please select both start and end dates');
+                return;
+            }
+            
+            if (new Date(startDateInput.value) > new Date(endDateInput.value)) {
+                alert('Start date cannot be after end date');
+                return;
+            }
+            
+            updateSalesReport();
+        });
+        
+        // Update sales report based on current report type
+        function updateSalesReport() {
+            salesDataEl.innerHTML = '';
+            let totalQuantity = 0;
+            let grandTotal = 0;
+            let reportData = {};
+            let dateInfo = '';
+            
+            if (reportType === 'daily') {
+                reportData = dailySales;
+                dateInfo = `Daily Report for ${new Date().toLocaleDateString()}`;
+            } 
+            else if (reportType === 'monthly') {
+                // Get all sales from the past 30 days
+                const monthlySales = JSON.parse(localStorage.getItem('monthlySales'));
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                
+                for (const [date, sales] of Object.entries(monthlySales)) {
+                    const saleDate = new Date(date);
+                    if (saleDate >= thirtyDaysAgo) {
+                        for (const [itemName, itemData] of Object.entries(sales)) {
+                            if (reportData[itemName]) {
+                                reportData[itemName].quantity += itemData.quantity;
+                                reportData[itemName].total += itemData.total;
+                            } else {
+                                reportData[itemName] = {
+                                    quantity: itemData.quantity,
+                                    total: itemData.total
+                                };
+                            }
+                        }
+                    }
+                }
+                
+                dateInfo = `Monthly Report (Last 30 Days)`;
+            } 
+            else if (reportType === 'custom') {
+                const startDate = new Date(startDateInput.value);
+                const endDate = new Date(endDateInput.value);
+                const monthlySales = JSON.parse(localStorage.getItem('monthlySales'));
+                
+                for (const [date, sales] of Object.entries(monthlySales)) {
+                    const saleDate = new Date(date);
+                    if (saleDate >= startDate && saleDate <= endDate) {
+                        for (const [itemName, itemData] of Object.entries(sales)) {
+                            if (reportData[itemName]) {
+                                reportData[itemName].quantity += itemData.quantity;
+                                reportData[itemName].total += itemData.total;
+                            } else {
+                                reportData[itemName] = {
+                                    quantity: itemData.quantity,
+                                    total: itemData.total
+                                };
+                            }
+                        }
+                    }
+                }
+                
+                dateInfo = `Custom Report from ${startDate.toLocaleDateString()} to ${endDate.toLocaleDateString()}`;
+            }
+            
+            reportDateInfo.textContent = dateInfo;
+            
+            for (const [itemName, itemData] of Object.entries(reportData)) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${itemName}</td>
+                    <td>${itemData.quantity}</td>
+                    <td>${itemData.total.toFixed(2)}/-</td>
+                `;
+                salesDataEl.appendChild(row);
+                
+                totalQuantity += itemData.quantity;
+                grandTotal += itemData.total;
+            }
+            
+            totalQuantityEl.textContent = totalQuantity;
+            grandTotalEl.textContent = `${grandTotal.toFixed(2)}/-`;
+        }
+        
+        // Print report
+        printReportBtn.addEventListener('click', () => {
+            if (salesDataEl.children.length === 0) {
+                alert('No sales data to print!');
+                return;
+            }
+            
+            const printWindow = window.open('', '', 'width=800,height=600');
+            let reportContent = `
+                <html>
+                    <head>
+                        <title>Sales Report</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            .shop-name { text-align: center; font-size: 24px; font-weight: bold; color: #6F4E37; margin-bottom: 5px; }
+                            .report-title { text-align: center; font-size: 18px; margin-bottom: 15px; }
+                            .date { text-align: center; margin-bottom: 15px; font-size: 0.9em; }
+                            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                            th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+                            th { background-color: #6F4E37; color: white; }
+                            tfoot th { background-color: #6F4E37; color: white; }
+                            .thank-you { text-align: center; margin-top: 20px; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="shop-name">Kashlas Coffee</div>
+                        <div class="report-title">${reportDateInfo.textContent}</div>
+                        <div class="date">Printed on: ${new Date().toLocaleDateString()}</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Total Sales</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            let totalQuantity = 0;
+            let grandTotal = 0;
+            
+            // Get data from the table
+            const rows = salesDataEl.querySelectorAll('tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const itemName = cells[0].textContent;
+                const quantity = cells[1].textContent;
+                const total = cells[2].textContent.replace('/-', '');
+                
+                reportContent += `
+                    <tr>
+                        <td>${itemName}</td>
+                        <td>${quantity}</td>
+                        <td>${total}/-</td>
+                    </tr>
+                `;
+                
+                totalQuantity += parseInt(quantity);
+                grandTotal += parseFloat(total);
+            });
+            
+            reportContent += `
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>Total</th>
+                                    <th>${totalQuantity}</th>
+                                    <th>${grandTotal.toFixed(2)}/-</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="thank-you">END OF REPORT</div>
+                    </body>
+                </html>
+            `;
+            
+            printWindow.document.write(reportContent);
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
